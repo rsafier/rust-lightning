@@ -2115,6 +2115,19 @@ impl<Signer: EcdsaChannelSigner> ChannelMonitor<Signer> {
 		self.inner.lock().unwrap().channel_type_features().clone()
 	}
 
+	/// Returns the channel_keys_id this monitor was constructed with. Combined with the channel
+	/// capacity, this uniquely identifies the per-channel signer and can be passed to
+	/// [`SignerProvider::derive_channel_signer`] to recover the holder's signing keys (including
+	/// the holder funding pubkey) for read-only purposes such as attestation bundles.
+	///
+	/// This accessor does not expose any secret material — the keys_id is an opaque identifier
+	/// used by the SignerProvider implementation to look up the relevant key derivation path.
+	///
+	/// [`SignerProvider::derive_channel_signer`]: crate::sign::SignerProvider::derive_channel_signer
+	pub fn channel_keys_id(&self) -> [u8; 32] {
+		self.inner.lock().unwrap().channel_keys_id
+	}
+
 	/// Gets a list of txids, with their output scripts (in the order they appear in the
 	/// transaction), which we must learn about spends of via block_connected().
 	#[rustfmt::skip]
